@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Documentation — Ledge (getledge.dev)</title>
+  <meta name="description" content="Quick start, built-in MCP server, Go SDK, journald shipper, error tracking, alerts, and single-node SQLite operations for Ledge.">
+  <link rel="canonical" href="https://getledge.dev/docs/">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="alternate icon" href="/assets/favicon.ico">
+  <link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+  <a class="skiplink" href="#main">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a class="brand" href="/">
+        <img src="/assets/favicon.svg" alt="" width="26" height="26">
+        Ledge
+      </a>
+      <button class="nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="nav-links" id="site-nav" data-nav-links aria-label="Primary">
+        <a href="/docs/" class="active">Docs</a>
+        <a href="/#agents">Agents &amp; MCP</a>
+        <a href="/#scale">SQLite Scale</a>
+        <a href="/sdk/">Go SDK</a>
+        <a class="nav-gh mono" href="https://github.com/getledge/ledge">github.com/getledge/ledge</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="page-hero">
+      <div class="container">
+        <span class="kicker k-blue">Documentation</span>
+        <h1>Running &amp; Integrating Ledge</h1>
+        <p>Everything you need to run a single-node Ledge server, ship structured logs, connect AI agents over MCP, and operate SQLite safely.</p>
+      </div>
+    </section>
+
+    <div class="container docs-layout">
+      <aside class="docs-nav" aria-label="Documentation sections">
+        <div class="docs-nav-title">Getting Started</div>
+        <a href="#quickstart">Quick Start</a>
+        <a href="#ship">Log Shipper</a>
+        <a href="#sdk">Go SDK</a>
+        <div class="docs-nav-title">Agents &amp; CLI</div>
+        <a href="#mcp">MCP Server</a>
+        <a href="#cli">Headless CLI</a>
+        <div class="docs-nav-title">Operations</div>
+        <a href="#sqlite">SQLite &amp; Scale</a>
+        <a href="#guides">Full Repo Guides</a>
+      </aside>
+
+      <div class="docs-content">
+        <section id="quickstart">
+          <h2>Quick Start</h2>
+          <p>
+            The full Ledge server binary targets <code>linux/amd64</code> with bundled SQLite <code>3.54.1</code>
+            (<code>CGO_ENABLED=1</code>, build tags <code>fts5 sqlite_omit_load_extension</code>).
+            The portable CLI (<code>./cmd/ledge-cli</code>) is pure Go (<code>CGO_ENABLED=0</code>) and runs on Linux &amp; macOS.
+          </p>
+
+          <h3>1. Build &amp; run locally (loopback dev mode)</h3>
+          <div class="code-block">
+            <div class="code-block-hd"><span>bash</span><button class="copy-btn" type="button" data-copy-target="doc-qs">Copy</button></div>
+            <pre id="doc-qs">git clone https://github.com/getledge/ledge.git
+cd ledge
+CGO_ENABLED=1 go build -tags "fts5 sqlite_omit_load_extension" -o ./ledge ./cmd/ledge
+./ledge serve -state /tmp/ledge-state -listen 127.0.0.1:8787</pre>
+          </div>
+
+          <h3>2. Production builds with checksum verification</h3>
+          <div class="code-block">
+            <div class="code-block-hd"><span>bash</span><button class="copy-btn" type="button" data-copy-target="doc-rel">Copy</button></div>
+            <pre id="doc-rel">scripts/build-release.sh v0.11.0 /tmp/ledge-release
+(cd /tmp/ledge-release &amp;&amp; sha256sum -c SHA256SUMS)
+/tmp/ledge-release/ledge-v0.11.0-linux-amd64 version</pre>
+          </div>
+        </section>
+
+        <section id="ship">
+          <h2>Vendor-Neutral Log Shipper (<code>ledge ship</code>)</h2>
+          <p>
+            Keep your application completely decoupled from Ledge by emitting one UTF-8 JSON object per line to
+            <code>stdout</code>/<code>stderr</code> (matching Go's <code>slog.NewJSONHandler</code> format and working from any language).
+          </p>
+          <div class="code-block">
+            <div class="code-block-hd"><span>systemd-journald or stdin</span><button class="copy-btn" type="button" data-copy-target="doc-ship">Copy</button></div>
+            <pre id="doc-ship"># Tail a systemd unit with atomic __CURSOR checkpointing:
+ledge ship \
+  --url "https://logs.example.com" \
+  --token-file /etc/ledge/ship-write.token \
+  --unit demo-app.service \
+  --cursor-file /var/lib/ledge-shipper/demo-app.cursor
+
+# Or pipe newline-delimited JSON directly via stdin:
+printf '%s\n' '{"level":"ERROR","msg":"payment failed","http.status":500}' | \
+  ledge ship --url http://127.0.0.1:8787 --token-file /tmp/ledge-state/write.token --stdin</pre>
+          </div>
+          <p>
+            Full JSON contract, redaction rules, and hardened systemd unit template:
+            <a href="https://github.com/getledge/ledge/blob/main/docs/SHIPPER.md">docs/SHIPPER.md</a>.
+          </p>
+        </section>
+
+        <section id="sdk">
+          <h2>Zero-Dependency Go SDK (<code>getledge.dev/sdk</code>)</h2>
+          <p>
+            Install with <code>go get getledge.dev/sdk</code>. Pure standard library (<code>CGO_ENABLED=0</code>),
+            pre-transmission secret redaction, W3C <code>traceparent</code> propagation, panic/5xx capture, and safe no-op when unconfigured.
+            See the dedicated <a href="/sdk/">Go SDK reference page</a>.
+          </p>
+        </section>
+
+        <section id="mcp">
+          <h2>Built-in MCP Server (<code>POST /mcp</code> &amp; <code>ledge mcp</code>)</h2>
+          <p>
+            Ledge ships a zero-dependency Model Context Protocol server in two transports:
+            <strong>Streamable HTTP</strong> built into <code>ledge serve</code> at <code>POST /mcp</code>, and
+            <strong>local stdio</strong> via <code>ledge mcp</code>. Both are <strong>read-only by default</strong>,
+            enforce workspace isolation, and reject write source tokens.
+          </p>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>MCP Tool</th>
+                  <th>Scope</th>
+                  <th>Purpose</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td><code>ledge_query_logs</code></td><td><code>read</code></td><td>Bounded historical search (FTS5, severity, typed attrs, trace_id, histogram, cursor)</td></tr>
+                <tr><td><code>ledge_tail_logs</code></td><td><code>read</code></td><td>Recent matching events in ascending <code>ingest_id</code> order + watermark</td></tr>
+                <tr><td><code>ledge_get_event</code></td><td><code>read</code></td><td>Inspect one retained event by canonical <code>ingest_id</code></td></tr>
+                <tr><td><code>ledge_get_event_context</code></td><td><code>read</code></td><td>Chronological surrounding logs from the same source</td></tr>
+                <tr><td><code>ledge_list_errors</code></td><td><code>read</code></td><td>List grouped error issues (<code>open</code>, <code>resolved</code>, <code>ignored</code>)</td></tr>
+                <tr><td><code>ledge_get_error</code></td><td><code>read</code></td><td>Inspect grouped error issue with latest sample event &amp; stacktrace</td></tr>
+                <tr><td><code>ledge_list_sources</code> / <code>views</code></td><td><code>read</code></td><td>List registered sources and saved investigation views</td></tr>
+                <tr><td><code>ledge_get_diagnostics</code></td><td><code>operator_read</code></td><td>Server and SQLite WAL/retention/backup diagnostics</td></tr>
+                <tr><td><code>ledge_update_error_status</code></td><td><code>operator_read</code> + opt-in</td><td>Triage error status (only registered when <code>-mcp-allow-triage</code> / <code>--allow-triage</code> is enabled)</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            Complete security model, rate limits, and host config examples:
+            <a href="https://github.com/getledge/ledge/blob/main/docs/MCP.md">docs/MCP.md</a>.
+          </p>
+        </section>
+
+        <section id="cli">
+          <h2>Headless CLI (<code>ledge</code>)</h2>
+          <div class="code-block">
+            <div class="code-block-hd"><span>Install &amp; query</span><button class="copy-btn" type="button" data-copy-target="doc-cli">Copy</button></div>
+            <pre id="doc-cli">curl -fsSL https://getledge.dev/install.sh | sh
+
+ledge query --since 1h --severity ERROR --format compact
+ledge tail  --source src_demo_api
+ledge errors list --status open
+ledge query --since 5m --severity ERROR --fail-on-match</pre>
+          </div>
+          <p>Full CLI reference &amp; interactive TUI configurator: <a href="https://github.com/getledge/ledge/blob/main/docs/CLI.md">docs/CLI.md</a>.</p>
+        </section>
+
+        <section id="sqlite">
+          <h2>SQLite Architecture, Scale &amp; Recovery</h2>
+          <ul>
+            <li><strong>Single-writer WAL/FULL durability:</strong> Bounded 64-job / 16 MiB writer queue commits each batch and its 48-hour deduplication receipt atomically.</li>
+            <li><strong>Isolated read concurrency:</strong> 4-connection query-only SQLite reader pool with a 100,000 VM-step cap and HMAC-signed keyset cursors.</li>
+            <li><strong>Online encrypted backups:</strong> <code>ledge backup</code> produces AES-256-GCM encrypted snapshots with checksums while writes continue, verified with <code>ledge restore</code>.</li>
+            <li><strong>Explicit scaling boundaries:</strong> Read the measured 50k-event baseline and PostgreSQL review triggers in <a href="https://github.com/getledge/ledge/blob/main/docs/READINESS.md">docs/READINESS.md</a>.</li>
+          </ul>
+        </section>
+
+        <section id="guides">
+          <h2>Full Repository Guides</h2>
+          <div class="grid-2">
+            <div class="card">
+              <h3>Product &amp; Integrations</h3>
+              <ul>
+                <li><a href="https://github.com/getledge/ledge/blob/main/docs/SHIPPER.md">Log Shipper &amp; v1 JSON Contract</a></li>
+                <li><a href="https://github.com/getledge/ledge/blob/main/sdk/README.md">Zero-Dependency Go SDK</a></li>
+                <li><a href="https://github.com/getledge/ledge/blob/main/docs/MCP.md">Built-in MCP Server</a></li>
+                <li><a href="https://github.com/getledge/ledge/blob/main/docs/CLI.md">Headless CLI Client</a></li>
+                <li><a href="https://github.com/getledge/ledge/blob/main/docs/API.md">JSON Read API (v1)</a></li>
+                <li><a href="https://github.com/getledge/ledge/blob/main/docs/ERRORS.md">Error Tracking &amp; Grouping</a></li>
+                <li><a href="https://github.com/getledge/ledge/blob/main/docs/ALERTS.md">Webhook Alerts (Slack / Discord / HMAC)</a></li>
+                <li><a href="https://github.com/getledge/ledge/blob/main/docs/OTLP.md">Scoped OTLP Go Logs Guide</a></li>
+              </ul>
+            </div>
+
+            <div class="card">
+              <h3>Security &amp; Operations</h3>
+              <ul>
+                <li><a href="https://github.com/getledge/ledge/blob/main/docs/AUTH.md">Auth (Passkeys / OIDC), RBAC &amp; TLS</a></li>
+                <li><a href="https://github.com/getledge/ledge/blob/main/docs/OPERATIONS.md">Operations, systemd, Backup &amp; Restore</a></li>
+                <li><a href="https://github.com/getledge/ledge/blob/main/docs/READINESS.md">SQLite Readiness Report &amp; Scale Limits</a></li>
+                <li><a href="https://github.com/getledge/ledge/blob/main/docs/contracts/NATIVE-V1.md">Native v1 Ingest Contract</a></li>
+                <li><a href="https://github.com/getledge/ledge/blob/main/docs/contracts/SECURITY-V1.md">Security &amp; Redaction Contract</a></li>
+                <li><a href="https://github.com/getledge/ledge/blob/main/docs/adr/0001-sqlite-target.md">ADR 0001: SQLite Single-Node Target</a></li>
+              </ul>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="mono">getledge.dev &middot; Documentation</div>
+      <div class="footer-links">
+        <a href="/">Home</a>
+        <a href="/sdk/">Go SDK</a>
+        <a href="/install.sh">install.sh</a>
+        <a href="https://github.com/getledge/ledge">GitHub</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/assets/site.js" defer></script>
+</body>
+</html>

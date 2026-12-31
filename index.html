@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ledge — Observability for your side project. Built for AI agents.</title>
+  <meta name="description" content="Self-hosted structured log investigation and error tracking in a single Go binary backed by SQLite WAL + FTS5, with a built-in MCP server and zero-dependency Go SDK.">
+  <meta name="go-import" content="getledge.dev git https://github.com/getledge/ledge">
+  <meta name="go-source" content="getledge.dev https://github.com/getledge/ledge https://github.com/getledge/ledge/tree/main{/dir} https://github.com/getledge/ledge/blob/main{/dir}/{file}#L{line}">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://getledge.dev/">
+  <meta property="og:title" content="Ledge — Structured logs & error tracking, without the cluster.">
+  <meta property="og:description" content="Observability for your side project, built for AI agents. One Go binary, one SQLite file, fast FTS5 search, grouped errors, webhooks, and built-in MCP.">
+  <meta property="og:image" content="https://getledge.dev/assets/ledge-ui.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Ledge — Structured logs & error tracking, without the cluster.">
+  <meta name="twitter:description" content="One Go binary, one SQLite file, zero SaaS seat tax. Built-in MCP server for AI agents and zero-dependency Go SDK (getledge.dev/sdk).">
+  <meta name="twitter:image" content="https://getledge.dev/assets/ledge-ui.png">
+  <link rel="canonical" href="https://getledge.dev/">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="alternate icon" href="/assets/favicon.ico">
+  <link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+  <a class="skiplink" href="#main">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a class="brand" href="/">
+        <img src="/assets/favicon.svg" alt="" width="26" height="26">
+        Ledge
+      </a>
+
+      <button class="nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="site-nav">Menu</button>
+
+      <nav class="nav-links" id="site-nav" data-nav-links aria-label="Primary">
+        <a href="/docs/">Docs</a>
+        <a href="#agents">Agents &amp; MCP</a>
+        <a href="#scale">SQLite Scale</a>
+        <a href="/sdk/">Go SDK</a>
+        <a class="nav-gh mono" href="https://github.com/getledge/ledge">github.com/getledge/ledge</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- HERO -->
+    <section class="hero">
+      <div class="container">
+        <div class="eyebrow">
+          <span class="dot-ok" aria-hidden="true"></span>
+          Observability for your side project &middot; Built for AI agents &middot; Single Go binary + SQLite
+        </div>
+
+        <h1>Structured logs &amp; error tracking, <span>without the cluster.</span></h1>
+
+        <p class="hero-sub">
+          Drop one Go binary onto a $5 VPS next to your app. Get fast FTS5 search, live tailing,
+          grouped errors, webhook alerts, and a built-in MCP server so your coding agents can debug prod directly.
+        </p>
+
+        <div class="cta-row">
+          <a class="btn btn-primary" href="/docs/">Quick Start &rarr;</a>
+          <a class="btn btn-secondary mono" href="/sdk/">go get getledge.dev/sdk</a>
+        </div>
+
+        <div class="install-box">
+          <div class="install-tabs" role="tablist" aria-label="Quick start commands">
+            <button class="itab on" type="button" role="tab" aria-selected="true" data-install-tab="cli">Install CLI</button>
+            <button class="itab" type="button" role="tab" aria-selected="false" data-install-tab="sdk">Go SDK</button>
+            <button class="itab" type="button" role="tab" aria-selected="false" data-install-tab="mcp">MCP (Agents)</button>
+            <button class="itab" type="button" role="tab" aria-selected="false" data-install-tab="ship">Journald Shipper</button>
+            <button class="itab" type="button" role="tab" aria-selected="false" data-install-tab="server">Server</button>
+          </div>
+          <div class="install-cmd mono">
+            <div class="install-cmd-scroll">
+              <span class="prompt" aria-hidden="true">$</span><code id="hero-cmd">curl -fsSL https://getledge.dev/install.sh | sh</code>
+            </div>
+            <div class="install-actions">
+              <span class="cmd-note" id="hero-cmd-note">Linux &amp; macOS</span>
+              <button class="copy-btn" type="button" id="hero-copy-btn" data-copy-text="curl -fsSL https://getledge.dev/install.sh | sh">Copy</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="shot-wrap">
+          <img
+            src="/assets/ledge-ui.png"
+            alt="Ledge Investigation UI showing a 24-bucket severity volume histogram, structured log table with W3C trace correlation, FTS5 and typed attribute filters, and saved views"
+            width="2880"
+            height="1840"
+          >
+        </div>
+        <p class="shot-caption mono">Server-rendered Go html/template + self-hosted htmx 2.x &middot; zero frontend build step &middot; no third-party telemetry</p>
+      </div>
+    </section>
+
+    <!-- OBSERVABILITY FOR YOUR SIDE PROJECT -->
+    <section class="section section-tight" id="side-project">
+      <div class="container">
+        <span class="kicker k-blue">Observability for your side project</span>
+        <h2>Production visibility on a $5 box, with zero SaaS tax.</h2>
+        <p class="section-lead">
+          Enterprise observability stacks cost more than your whole project and take a weekend to babysit.
+          Ledge ships as one Go binary with bundled SQLite and self-hosted htmx—nothing else to run, meter, or upgrade.
+        </p>
+
+        <div class="grid-3">
+          <article class="card">
+            <h3>Zero external infrastructure</h3>
+            <p>
+              One Go binary and one local SQLite file. Built-in Argon2id + WebAuthn passkey 2FA or OIDC,
+              7-day rolling retention, disk-space guardrails, and encrypted <code>ledge backup</code> snapshots.
+            </p>
+          </article>
+
+          <article class="card">
+            <h3>Ship logs in 60 seconds</h3>
+            <p>
+              Tail JSON stdout from <code>systemd-journald</code> via <code>ledge ship</code>, embed zero-dependency
+              <code>getledge.dev/sdk</code> (safe no-op when unconfigured), or post scoped OTLP logs.
+            </p>
+          </article>
+
+          <article class="card">
+            <h3>Errors &amp; alerts included</h3>
+            <p>
+              Deterministic error grouping (<code>/errors</code>) inside the ingest transaction, automatic regression reopening,
+              W3C <code>trace_id</code> correlation, and Slack/Discord/HMAC webhook alerts.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- BUILT FOR AGENTS -->
+    <section class="section" id="agents">
+      <div class="container">
+        <span class="kicker k-purple">Built for agents</span>
+        <h2>Give your AI coding agents direct, read-only eyes on production.</h2>
+        <p class="section-lead">
+          Stop copy-pasting stack traces out of SSH sessions. Ledge includes a zero-dependency
+          Model Context Protocol (MCP) server and a script-friendly CLI built for Claude Code, Codex, Cursor, and CI gates.
+        </p>
+
+        <div class="agent-grid">
+          <div class="agent-list">
+            <div class="agent-pt">
+              <strong>Built-in MCP over Streamable HTTP &amp; stdio</strong>
+              <span>
+                Connect remote agents straight to <code>POST /mcp</code> on <code>ledge serve</code> or wire local
+                editors to <code>ledge mcp</code> over stdio—no sidecar or wrapper daemon required.
+              </span>
+            </div>
+
+            <div class="agent-pt">
+              <strong>Read-only &amp; least-privilege by default</strong>
+              <span>
+                9 read-only investigation tools ship enabled (<code>ledge_query_logs</code>, <code>ledge_get_error</code>,
+                <code>ledge_get_event_context</code>, <code>ledge_tail_logs</code>, and more). Error triage is explicitly
+                opt-in, tokens are workspace-scoped, and secrets are scrubbed from every response.
+              </span>
+            </div>
+
+            <div class="agent-pt">
+              <strong>Agent-grade CLI &amp; CI gates</strong>
+              <span>
+                Token-efficient <code>--format compact</code> and <code>jsonl</code> output, bounded pagination cursors,
+                and deterministic exit codes via <code>--fail-on-match</code> for post-deploy verification.
+              </span>
+            </div>
+          </div>
+
+          <div class="code-window">
+            <div class="cw-bar">
+              <div class="cw-tabs" role="tablist" aria-label="Agent integration examples">
+                <button class="atab on" type="button" role="tab" aria-selected="true" data-agent-tab="trace">Agent Investigation</button>
+                <button class="atab" type="button" role="tab" aria-selected="false" data-agent-tab="http">Remote HTTP (POST /mcp)</button>
+                <button class="atab" type="button" role="tab" aria-selected="false" data-agent-tab="stdio">Local stdio (ledge mcp)</button>
+              </div>
+              <span class="pill-ok">read-only &middot; 9 tools</span>
+            </div>
+
+            <div class="cw-body mono">
+              <div class="at-panel on" data-agent-panel="trace">
+                <div class="t-dim"># Prompt: "Why did checkout return 500 in the last 15m?"</div>
+                <div style="margin-top:8px"><span class="t-tool">&rarr; ledge_list_errors</span>({ status: <span class="t-ok">"open"</span>, limit: 5 })</div>
+                <div class="t-dim">&nbsp;&nbsp;&crarr; <span class="t-err">err_8f3a1c02</span> &middot; 26 hits &middot; upstream gateway timeout</div>
+                <div style="margin-top:8px"><span class="t-tool">&rarr; ledge_get_error</span>({ issue_id: <span class="t-ok">"err_8f3a1c02"</span> })</div>
+                <div class="t-dim">&nbsp;&nbsp;&crarr; trace_id: <span class="t-blue">4bf92f35...</span> &middot; Go stacktrace + typed attrs</div>
+                <div style="margin-top:8px"><span class="t-tool">&rarr; ledge_get_event_context</span>({ ingest_id: 48219, before: 5, after: 5 })</div>
+                <div class="t-dim">&nbsp;&nbsp;&crarr; surrounding events from <code>demo-api</code> in chronological order</div>
+                <div style="margin-top:10px"><span class="t-ok">&check;</span> Root cause isolated in <strong>3 read-only calls</strong> &middot; zero write tokens exposed</div>
+              </div>
+
+              <div class="at-panel" data-agent-panel="http">
+<pre class="cw-pre" id="mcp-http-snippet">{
+  "mcpServers": {
+    "ledge": {
+      "url": "https://logs.example.com/mcp",
+      "headers": {
+        "Authorization": "Bearer ${LEDGE_READ_TOKEN}"
+      }
+    }
+  }
+}</pre>
+                <div style="margin-top:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                  <span class="t-dim">Streamable HTTP (2025-03-26 / 2024-11-05)</span>
+                  <button class="copy-btn" type="button" data-copy-target="mcp-http-snippet">Copy</button>
+                </div>
+              </div>
+
+              <div class="at-panel" data-agent-panel="stdio">
+<pre class="cw-pre" id="mcp-stdio-snippet">{
+  "mcpServers": {
+    "ledge": {
+      "command": "ledge",
+      "args": ["mcp"],
+      "env": {
+        "LEDGE_URL": "https://logs.example.com",
+        "LEDGE_TOKEN_FILE": "/home/dev/.config/ledge/read.token"
+      }
+    }
+  }
+}</pre>
+                <div style="margin-top:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                  <span class="t-dim">Uses 0600 token file; zero plaintext --token flags</span>
+                  <button class="copy-btn" type="button" data-copy-target="mcp-stdio-snippet">Copy</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- HOW FAR DOES SQLITE SCALE? -->
+    <section class="section" id="scale">
+      <div class="container">
+        <span class="kicker k-green">Honest SQLite engineering</span>
+        <h2>How far can you go on SQLite alone?</h2>
+        <p class="section-lead">
+          Much farther than most teams expect—when you design for single-node physics instead of pretending SQLite is a distributed cluster.
+          Ledge combines SQLite <code>WAL</code> (<code>synchronous=FULL</code>) with a bounded single-writer queue
+          (<code>64 jobs / 16 MiB</code>) and a separate <code>4-conn</code> query-only reader pool guarded by a
+          <code>100,000</code> SQLite VM-step budget.
+        </p>
+
+        <div class="metrics-4">
+          <div class="metric">
+            <div class="metric-val">13.4 ms</div>
+            <div class="metric-lbl">FTS5 + attr search p95</div>
+            <div class="metric-sub">50,000 events (~1 KiB avg), max 14.6 ms on single linux/amd64 host</div>
+          </div>
+
+          <div class="metric">
+            <div class="metric-val v-green">45 &mu;s</div>
+            <div class="metric-lbl">Go SDK p95 overhead</div>
+            <div class="metric-sub">0 drops in 500-event burst; 48h idempotent batch replay dedup</div>
+          </div>
+
+          <div class="metric">
+            <div class="metric-val">10.5 ms</div>
+            <div class="metric-lbl">Live tail poll latency</div>
+            <div class="metric-sub">119 ms end-to-end visibility; bounded 1,000-row DOM cap</div>
+          </div>
+
+          <div class="metric">
+            <div class="metric-val v-green">2.8 s</div>
+            <div class="metric-lbl">Encrypted online backup</div>
+            <div class="metric-sub">85 MiB AES-256-GCM snapshot under active concurrent writes</div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="bound-card good">
+            <h3><span class="dot-ok" aria-hidden="true"></span> Sweet spot on a single node</h3>
+            <ul>
+              <li>Side projects, indie SaaS, internal tools, and small-to-medium single-node production services on local SSD/NVMe.</li>
+              <li>Tens of thousands to <strong>~1M+ retained events</strong> across a 7-day rolling window, cleaned up in bounded <code>&le; 1,000</code>-row ticks (idle WAL truncate clears 85 MiB in ~79 ms).</li>
+              <li>Broad runaway queries fail honestly (<code>422 query_too_broad</code> in ~32 ms) instead of wedging writes or OOMing your VPS.</li>
+              <li>Atomic 48-hour batch receipts mean client retries after network timeouts never create duplicate log rows.</li>
+            </ul>
+          </div>
+
+          <div class="bound-card limit">
+            <h3><span class="dot-warn" aria-hidden="true"></span> Honest graduation triggers</h3>
+            <ul>
+              <li>You need multi-node active-active high availability or shared remote database access.</li>
+              <li>Normal load sustains <code>&gt; 1%</code> <code>503</code> write backpressure or writer queue wait <code>p95 &gt; 100 ms</code> across three 15-minute windows.</li>
+              <li>Representative bounded queries exceed <code>p95 &gt; 1 s</code> or 7-day disk footprint exceeds <code>70%</code> of local volume capacity.</li>
+              <li>Compliance requires continuous point-in-time recovery beyond hourly encrypted snapshots.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="arch-bar mono">
+          <span><strong>Storage:</strong> Bundled SQLite 3.54.1 &middot; WAL/FULL &middot; FTS5 &middot; JSON1</span>
+          <span><strong>Guardrails:</strong> 64 HTTP in-flight &middot; 64 writer jobs &middot; 4 query-only readers &middot; 48h receipts</span>
+        </div>
+
+        <p class="scale-footnote">
+          Baseline figures are measured from deterministic synthetic fixtures in
+          <a href="https://github.com/getledge/ledge/blob/main/docs/READINESS.md">docs/READINESS.md</a>
+          (50k-event baseline gate; optional 1M-event stress envelope documented separately).
+        </p>
+      </div>
+    </section>
+
+    <!-- THREE WAYS TO INGEST -->
+    <section class="section" id="ingest">
+      <div class="container">
+        <span class="kicker k-blue">Three ways to ingest</span>
+        <h2>Use any language—or drop in the zero-dependency Go SDK.</h2>
+        <p class="section-lead">
+          Every path enforces pre-transmission secret redaction, strict payload bounds, and TLS 1.2+ with no redirect following.
+        </p>
+
+        <div class="grid-3">
+          <article class="card">
+            <h3>1. Vendor-neutral shipper</h3>
+            <p>Emit newline-delimited JSON to stdout and tail <code>systemd-journald</code> with atomic cursor checkpoints—zero libraries added to your app.</p>
+            <div class="code-block">
+              <div class="code-block-hd"><span>systemd unit</span><button class="copy-btn" type="button" data-copy-target="ship-snip">Copy</button></div>
+              <pre id="ship-snip">ledge ship \
+  --url https://logs.example.com \
+  --token-file /etc/ledge/write.token \
+  --unit my-app.service</pre>
+            </div>
+          </article>
+
+          <article class="card">
+            <h3>2. Pure-stdlib Go SDK</h3>
+            <p>Bridges <code>log/slog</code> and stdlib <code>log</code>, wraps HTTP handlers with W3C <code>traceparent</code> + panic/5xx capture, and runs as a safe no-op locally.</p>
+            <div class="code-block">
+              <div class="code-block-hd"><span>getledge.dev/sdk</span><button class="copy-btn" type="button" data-copy-target="sdk-snip">Copy</button></div>
+              <pre id="sdk-snip">import "getledge.dev/sdk"
+
+c, _ := sdk.InitFromEnv("my-api")
+defer c.InstallDefault()()
+defer c.Shutdown(ctx)
+mux := c.WrapHTTP(myHandler)</pre>
+            </div>
+          </article>
+
+          <article class="card">
+            <h3>3. Scoped OTLP logs</h3>
+            <p>Already emitting OpenTelemetry Go logs? Point your OTLP/HTTP protobuf exporter straight at <code>POST /v1/logs</code> with a source Bearer token.</p>
+            <div class="code-block">
+              <div class="code-block-hd"><span>POST /v1/logs</span><button class="copy-btn" type="button" data-copy-target="otlp-snip">Copy</button></div>
+              <pre id="otlp-snip">OTEL_EXPORTER_OTLP_LOGS_ENDPOINT=\
+  https://logs.example.com/v1/logs
+OTEL_EXPORTER_OTLP_LOGS_HEADERS=\
+  Authorization=Bearer $TOKEN</pre>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="mono">getledge.dev &middot; Open Source &middot; Single-node Go + SQLite observability</div>
+      <div class="footer-links">
+        <a href="/docs/">Docs</a>
+        <a href="/sdk/">Go SDK</a>
+        <a href="/install.sh">install.sh</a>
+        <a href="https://github.com/getledge/ledge">GitHub</a>
+        <a href="https://pkg.go.dev/getledge.dev/sdk">pkg.go.dev</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/assets/site.js" defer></script>
+</body>
+</html>
