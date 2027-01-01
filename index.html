@@ -83,15 +83,126 @@
           </div>
         </div>
 
-        <div class="shot-wrap">
-          <img
-            src="/assets/ledge-ui.png"
-            alt="Ledge Investigation UI showing a 24-bucket severity volume histogram, structured log table with W3C trace correlation, FTS5 and typed attribute filters, and saved views"
-            width="2880"
-            height="1840"
-          >
+        <div class="shot-showcase" data-shot-slider role="region" aria-roledescription="carousel" aria-label="Ledge primary screens">
+          <div class="shot-bar">
+            <div class="shot-tabs" role="tablist" aria-label="Primary Ledge screens">
+              <button class="stab on" type="button" role="tab" aria-selected="true" aria-controls="shot-slide-0" id="shot-tab-0" data-shot-tab="0">Investigate</button>
+              <button class="stab" type="button" role="tab" aria-selected="false" aria-controls="shot-slide-1" id="shot-tab-1" data-shot-tab="1">Errors</button>
+              <button class="stab" type="button" role="tab" aria-selected="false" aria-controls="shot-slide-2" id="shot-tab-2" data-shot-tab="2">Alerts</button>
+              <button class="stab" type="button" role="tab" aria-selected="false" aria-controls="shot-slide-3" id="shot-tab-3" data-shot-tab="3">Admin</button>
+              <button class="stab" type="button" role="tab" aria-selected="false" aria-controls="shot-slide-4" id="shot-tab-4" data-shot-tab="4">SQLite Health</button>
+            </div>
+            <div class="shot-controls">
+              <span class="shot-counter mono" data-shot-counter aria-live="off">1 / 5</span>
+              <button class="shot-arrow-sm" type="button" data-shot-prev aria-label="Previous screen">&larr;</button>
+              <button class="shot-arrow-sm" type="button" data-shot-next aria-label="Next screen">&rarr;</button>
+            </div>
+          </div>
+
+          <div class="shot-wrap">
+            <div class="shot-viewport" data-shot-viewport>
+              <div class="shot-track" data-shot-track>
+                <figure
+                  class="shot-slide"
+                  id="shot-slide-0"
+                  role="tabpanel"
+                  aria-labelledby="shot-tab-0"
+                  data-shot-caption="Investigate · Query bar, UTC time picker, 24-bucket severity histogram, always-live stream, and W3C trace correlation"
+                >
+                  <img
+                    src="/assets/ledge-ui.png"
+                    alt="Ledge Investigate UI showing the query bar, UTC time range picker, 24-bucket severity volume histogram, always-live structured log table with W3C trace correlation, and FTS5/attribute filters"
+                    width="2880"
+                    height="1840"
+                    loading="eager"
+                  >
+                </figure>
+                <figure
+                  class="shot-slide"
+                  id="shot-slide-1"
+                  role="tabpanel"
+                  aria-labelledby="shot-tab-1"
+                  aria-hidden="true"
+                  data-shot-caption="Errors · Deterministic stack-frame fingerprinting, automatic regression reopening, redacted attributes, and correlated log jumps"
+                >
+                  <img
+                    src="/assets/ledge-errors.png"
+                    alt="Ledge Errors UI showing grouped error issues with regression badges alongside the issue detail panel with normalized stack trace, sample event, and redacted attributes"
+                    width="2880"
+                    height="1840"
+                    loading="lazy"
+                    decoding="async"
+                  >
+                </figure>
+                <figure
+                  class="shot-slide"
+                  id="shot-slide-2"
+                  role="tabpanel"
+                  aria-labelledby="shot-tab-2"
+                  aria-hidden="true"
+                  data-shot-caption="Alerts · Error and saved-view webhook rules for Slack, Discord, and JSON with HMAC-SHA256 signing and delivery history"
+                >
+                  <img
+                    src="/assets/ledge-alerts.png"
+                    alt="Ledge Alerts UI showing configured webhook alert rules for Slack, Discord, and JSON with HMAC-SHA256 signing, create rule form, and recent webhook deliveries"
+                    width="2880"
+                    height="1840"
+                    loading="lazy"
+                    decoding="async"
+                  >
+                </figure>
+                <figure
+                  class="shot-slide"
+                  id="shot-slide-3"
+                  role="tabpanel"
+                  aria-labelledby="shot-tab-3"
+                  aria-hidden="true"
+                  data-shot-caption="Admin · Left-rail console for grouped sources, hash-only write tokens with zero-downtime overlap rotation, and read-only API tokens"
+                >
+                  <img
+                    src="/assets/ledge-admin.png"
+                    alt="Ledge Admin UI showing left-rail navigation, active source and token KPIs, and expanded source accordions with active and draining rotating write tokens"
+                    width="2880"
+                    height="1840"
+                    loading="lazy"
+                    decoding="async"
+                  >
+                </figure>
+                <figure
+                  class="shot-slide"
+                  id="shot-slide-4"
+                  role="tabpanel"
+                  aria-labelledby="shot-tab-4"
+                  aria-hidden="true"
+                  data-shot-caption="SQLite Health · Single-node WAL checkpoint lag, 7-day rolling retention, bounded reader pool, and encrypted online backup guardrails"
+                >
+                  <img
+                    src="/assets/ledge-health.png"
+                    alt="Ledge SQLite Health UI showing SQLite 3.54.1 WAL checkpoint status, 7-day retention schedule, bounded reader pool metrics, and backup disk guard"
+                    width="2880"
+                    height="1840"
+                    loading="lazy"
+                    decoding="async"
+                  >
+                </figure>
+              </div>
+              <button class="shot-edge shot-edge-prev" type="button" data-shot-prev aria-label="Previous screen">&#8249;</button>
+              <button class="shot-edge shot-edge-next" type="button" data-shot-next aria-label="Next screen">&#8250;</button>
+            </div>
+          </div>
+
+          <div class="shot-foot">
+            <div class="shot-dots" aria-label="Choose a screen">
+              <button class="shot-dot on" type="button" data-shot-dot="0" aria-label="Investigate" aria-current="true"></button>
+              <button class="shot-dot" type="button" data-shot-dot="1" aria-label="Errors" aria-current="false"></button>
+              <button class="shot-dot" type="button" data-shot-dot="2" aria-label="Alerts" aria-current="false"></button>
+              <button class="shot-dot" type="button" data-shot-dot="3" aria-label="Admin" aria-current="false"></button>
+              <button class="shot-dot" type="button" data-shot-dot="4" aria-label="SQLite Health" aria-current="false"></button>
+            </div>
+            <p class="shot-caption mono" data-shot-caption-out aria-live="polite">Investigate &middot; Query bar, UTC time picker, 24-bucket severity histogram, always-live stream, and W3C trace correlation</p>
+            <p class="shot-subcaption mono">Server-rendered Go html/template + self-hosted htmx 2.x &middot; zero frontend build step &middot; no third-party telemetry</p>
+          </div>
         </div>
-        <p class="shot-caption mono">Server-rendered Go html/template + self-hosted htmx 2.x &middot; zero frontend build step &middot; no third-party telemetry</p>
       </div>
     </section>
 

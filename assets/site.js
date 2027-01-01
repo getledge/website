@@ -107,4 +107,111 @@
       if (target) copyText(target.textContent.trim(), btn);
     });
   });
+
+  // Hero screenshot slider
+  document.querySelectorAll("[data-shot-slider]").forEach((slider) => {
+    const track = slider.querySelector("[data-shot-track]");
+    const viewport = slider.querySelector("[data-shot-viewport]");
+    const slides = Array.from(slider.querySelectorAll(".shot-slide"));
+    const tabs = Array.from(slider.querySelectorAll("[data-shot-tab]"));
+    const dots = Array.from(slider.querySelectorAll("[data-shot-dot]"));
+    const counter = slider.querySelector("[data-shot-counter]");
+    const captionOut = slider.querySelector("[data-shot-caption-out]");
+    if (!track || slides.length === 0) return;
+
+    let index = 0;
+
+    function go(nextIndex) {
+      const total = slides.length;
+      index = ((nextIndex % total) + total) % total;
+      track.style.transform = `translate3d(-${index * 100}%, 0, 0)`;
+
+      slides.forEach((slide, i) => {
+        slide.setAttribute("aria-hidden", i === index ? "false" : "true");
+      });
+
+      tabs.forEach((tab, i) => {
+        const isOn = i === index;
+        tab.classList.toggle("on", isOn);
+        tab.setAttribute("aria-selected", isOn ? "true" : "false");
+      });
+
+      dots.forEach((dot, i) => {
+        const isOn = i === index;
+        dot.classList.toggle("on", isOn);
+        dot.setAttribute("aria-current", isOn ? "true" : "false");
+      });
+
+      if (counter) {
+        counter.textContent = `${index + 1} / ${total}`;
+      }
+
+      if (captionOut) {
+        const cap = slides[index].getAttribute("data-shot-caption");
+        if (cap) captionOut.textContent = cap;
+      }
+    }
+
+    tabs.forEach((tab) => {
+      tab.addEventListener("click", () => {
+        const target = parseInt(tab.getAttribute("data-shot-tab"), 10);
+        if (!Number.isNaN(target)) go(target);
+      });
+    });
+
+    dots.forEach((dot) => {
+      dot.addEventListener("click", () => {
+        const target = parseInt(dot.getAttribute("data-shot-dot"), 10);
+        if (!Number.isNaN(target)) go(target);
+      });
+    });
+
+    slider.querySelectorAll("[data-shot-prev]").forEach((btn) => {
+      btn.addEventListener("click", () => go(index - 1));
+    });
+
+    slider.querySelectorAll("[data-shot-next]").forEach((btn) => {
+      btn.addEventListener("click", () => go(index + 1));
+    });
+
+    slider.addEventListener("keydown", (ev) => {
+      if (ev.key === "ArrowLeft") {
+        ev.preventDefault();
+        go(index - 1);
+      } else if (ev.key === "ArrowRight") {
+        ev.preventDefault();
+        go(index + 1);
+      } else if (ev.key === "Home") {
+        ev.preventDefault();
+        go(0);
+      } else if (ev.key === "End") {
+        ev.preventDefault();
+        go(slides.length - 1);
+      }
+    });
+
+    // Touch swipe support
+    if (viewport) {
+      let startX = 0;
+      let startY = 0;
+      let tracking = false;
+
+      viewport.addEventListener("touchstart", (ev) => {
+        if (ev.touches.length !== 1) return;
+        startX = ev.touches[0].clientX;
+        startY = ev.touches[0].clientY;
+        tracking = true;
+      }, { passive: true });
+
+      viewport.addEventListener("touchend", (ev) => {
+        if (!tracking || ev.changedTouches.length !== 1) return;
+        tracking = false;
+        const dx = ev.changedTouches[0].clientX - startX;
+        const dy = ev.changedTouches[0].clientY - startY;
+        if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+          go(dx < 0 ? index + 1 : index - 1);
+        }
+      }, { passive: true });
+    }
+  });
 })();
