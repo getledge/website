@@ -70,6 +70,25 @@
     });
   });
 
+  // Scoped tab groups (e.g. docs language integration tabs)
+  document.querySelectorAll("[data-tab-group]").forEach((group) => {
+    const tabs = Array.from(group.querySelectorAll("[data-tab]"));
+    const panels = Array.from(group.querySelectorAll("[data-tab-panel]"));
+    tabs.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const target = btn.getAttribute("data-tab");
+        tabs.forEach((b) => {
+          const isOn = b === btn;
+          b.classList.toggle("on", isOn);
+          b.setAttribute("aria-selected", isOn ? "true" : "false");
+        });
+        panels.forEach((panel) => {
+          panel.classList.toggle("on", panel.getAttribute("data-tab-panel") === target);
+        });
+      });
+    });
+  });
+
   // Copy buttons
   async function copyText(text, btn) {
     try {

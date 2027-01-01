@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Documentation — Ledge (getledge.dev)</title>
-  <meta name="description" content="Quick start, built-in MCP server, Go SDK, journald shipper, error tracking, alerts, and single-node SQLite operations for Ledge.">
+  <meta name="description" content="Quick start, language and framework integration guides (Node.js, Python, Rust, Ruby, PHP), built-in MCP server, Go SDK, journald shipper, and single-node SQLite operations for Ledge.">
   <link rel="canonical" href="https://getledge.dev/docs/">
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="alternate icon" href="/assets/favicon.ico">
@@ -44,6 +44,7 @@
         <div class="docs-nav-title">Getting Started</div>
         <a href="#quickstart">Quick Start</a>
         <a href="#ship">Log Shipper</a>
+        <a href="#integrations">Language Guides</a>
         <a href="#sdk">Go SDK</a>
         <div class="docs-nav-title">Agents &amp; CLI</div>
         <a href="#mcp">MCP Server</a>
@@ -102,6 +103,172 @@ printf '%s\n' '{"level":"ERROR","msg":"payment failed","http.status":500}' | \
           <p>
             Full JSON contract, redaction rules, and hardened systemd unit template:
             <a href="https://github.com/getledge/ledge/blob/main/docs/SHIPPER.md">docs/SHIPPER.md</a>.
+          </p>
+        </section>
+
+        <section id="integrations">
+          <h2>Language &amp; Framework Guides</h2>
+          <p>
+            For <strong>Node.js / TypeScript</strong>, <strong>Python</strong>, <strong>Rust</strong>,
+            <strong>Ruby / Rails</strong>, and <strong>PHP</strong>, no Ledge SDK dependency is required.
+            Emit one JSON object per line to <code>stdout</code>/<code>stderr</code> and ship with
+            <code>ledge ship</code> — you get crash-safe journald cursors, write-token isolation outside your
+            app process, pre-transmission redaction, and 48-hour idempotent retries automatically.
+          </p>
+          <p>
+            <code>ledge ship</code> understands stock output from <strong>Pino</strong> (epoch-ms <code>time</code>,
+            numeric <code>level</code>, <code>err</code>), <strong>structlog</strong> (<code>timestamp</code>,
+            <code>event</code>), <strong>Rust <code>tracing-subscriber</code></strong> (<code>fields.message</code>,
+            <code>span.trace_id</code>), <strong>Ruby/Rails</strong> (<code>severity</code>), and
+            <strong>PHP Monolog</strong> (<code>datetime</code>, <code>level_name</code>), and Ledge
+            <code>/errors</code> extracts application stack frames across all of them.
+          </p>
+
+          <div class="code-window" data-tab-group="lang-guides">
+            <div class="cw-bar">
+              <div class="cw-tabs" role="tablist" aria-label="Language integration examples">
+                <button class="atab on" type="button" role="tab" aria-selected="true" data-tab="node">Node.js / TS</button>
+                <button class="atab" type="button" role="tab" aria-selected="false" data-tab="python">Python</button>
+                <button class="atab" type="button" role="tab" aria-selected="false" data-tab="rust">Rust</button>
+                <button class="atab" type="button" role="tab" aria-selected="false" data-tab="ruby">Ruby / Rails</button>
+                <button class="atab" type="button" role="tab" aria-selected="false" data-tab="php">PHP</button>
+              </div>
+              <span class="pill-ok">zero SDK deps</span>
+            </div>
+
+            <div class="cw-body">
+              <div class="at-panel on" data-tab-panel="node">
+                <p>Pino JSON works out of the box with <code>ledge ship</code> and Ledge <code>/errors</code> (including <code>err</code> objects). Add <code>AsyncLocalStorage</code> for W3C <code>trace_id</code>/<code>span_id</code> correlation across Express, Fastify, Hono, or Next.js:</p>
+                <div class="code-block">
+                  <div class="code-block-hd"><span>logger.ts (Pino + AsyncLocalStorage)</span><button class="copy-btn" type="button" data-copy-target="doc-lang-node">Copy</button></div>
+                  <pre id="doc-lang-node">import { AsyncLocalStorage } from "node:async_hooks";
+import pino from "pino";
+
+export const traceStore = new AsyncLocalStorage&lt;{ trace_id: string; span_id: string }&gt;();
+
+export const logger = pino({
+  level: process.env.LOG_LEVEL ?? "info",
+  timestamp: pino.stdTimeFunctions.isoTime,
+  redact: ["req.headers.authorization", "req.headers.cookie", "*.password", "*.token"],
+  mixin() {
+    const ctx = traceStore.getStore();
+    return ctx ? { trace_id: ctx.trace_id, span_id: ctx.span_id } : {};
+  },
+});</pre>
+                </div>
+              </div>
+
+              <div class="at-panel" data-tab-panel="python">
+                <p>Works with stdlib <code>logging</code>, <code>structlog</code>, FastAPI/ASGI, Django, and Flask. Ledge parses Python tracebacks innermost-first and skips <code>site-packages/</code> frames:</p>
+                <div class="code-block">
+                  <div class="code-block-hd"><span>ledge_logging.py (stdlib logging + contextvars)</span><button class="copy-btn" type="button" data-copy-target="doc-lang-python">Copy</button></div>
+                  <pre id="doc-lang-python">import contextvars, json, logging, traceback
+from datetime import datetime, timezone
+
+trace_id_var = contextvars.ContextVar("trace_id", default="")
+span_id_var = contextvars.ContextVar("span_id", default="")
+
+class LedgeJsonFormatter(logging.Formatter):
+    def format(self, record: logging.LogRecord) -&gt; str:
+        payload = {
+            "time": datetime.fromtimestamp(record.created, tz=timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%fZ"),
+            "level": record.levelname,
+            "msg": record.getMessage(),
+            "logger": record.name,
+        }
+        if tid := trace_id_var.get():
+            payload["trace_id"] = tid
+            if sid := span_id_var.get():
+                payload["span_id"] = sid
+        if record.exc_info and record.exc_info[0] is not None:
+            exc_type, exc_val, _ = record.exc_info
+            payload["exception.type"] = exc_type.__qualname__
+            payload["exception.message"] = str(exc_val)
+            payload["exception.stacktrace"] = "".join(traceback.format_exception(*record.exc_info))[:6000]
+        return json.dumps(payload, ensure_ascii=False, allow_nan=False, default=str)</pre>
+                </div>
+              </div>
+
+              <div class="at-panel" data-tab-panel="rust">
+                <p>Stock <code>tracing-subscriber</code> JSON (<code>fields.message</code>, <code>timestamp</code>, <code>target</code>, and <code>span.trace_id</code>) works directly with <code>ledge ship</code> and Axum spans:</p>
+                <div class="code-block">
+                  <div class="code-block-hd"><span>logging.rs (tracing-subscriber + panic hook)</span><button class="copy-btn" type="button" data-copy-target="doc-lang-rust">Copy</button></div>
+                  <pre id="doc-lang-rust">use std::backtrace::Backtrace;
+use tracing_subscriber::EnvFilter;
+
+pub fn init_logging() {
+    tracing_subscriber::fmt()
+        .json()
+        .flatten_event(true)
+        .with_env_filter(EnvFilter::try_from_default_env().unwrap_or_else(|_| EnvFilter::new("info")))
+        .with_current_span(true)
+        .with_span_list(false)
+        .init();
+
+    let prev = std::panic::take_hook();
+    std::panic::set_hook(Box::new(move |info| {
+        let stack: String = Backtrace::force_capture().to_string().chars().take(6000).collect();
+        tracing::error!(
+            "exception.type" = "panic",
+            "exception.message" = %info,
+            "exception.stacktrace" = %stack,
+            "application panic"
+        );
+        prev(info);
+    }));
+}</pre>
+                </div>
+              </div>
+
+              <div class="at-panel" data-tab-panel="ruby">
+                <p>Use a JSON formatter plus Rails 7+ <code>Rails.error.subscribe</code> and <code>CurrentAttributes</code> for W3C <code>traceparent</code> propagation. Ledge skips <code>/gems/</code> frames when grouping Ruby backtraces:</p>
+                <div class="code-block">
+                  <div class="code-block-hd"><span>config/initializers/ledge_logging.rb</span><button class="copy-btn" type="button" data-copy-target="doc-lang-ruby">Copy</button></div>
+                  <pre id="doc-lang-ruby">class LedgeJsonFormatter &lt; ActiveSupport::Logger::Formatter
+  def call(severity, time, _progname, msg)
+    base = { time: time.utc.iso8601(6), level: severity.to_s }
+    base[:trace_id] = LedgeCurrent.trace_id if LedgeCurrent.trace_id
+    base[:span_id]  = LedgeCurrent.span_id  if LedgeCurrent.trace_id &amp;&amp; LedgeCurrent.span_id
+    msg.is_a?(Hash) ? base.merge!(msg) : base[:msg] = msg.to_s
+    "#{JSON.generate(base)}\n"
+  end
+end
+
+Rails.error.subscribe(Class.new do
+  def report(error, handled:, severity:, context:, source: nil)
+    Rails.logger.error(
+      msg: "#{error.class}: #{error.message}",
+      "exception.type" =&gt; error.class.name,
+      "exception.message" =&gt; error.message,
+      "exception.stacktrace" =&gt; Array(error.backtrace).join("\n")[0, 6000],
+    )
+  end
+end.new)</pre>
+                </div>
+              </div>
+
+              <div class="at-panel" data-tab-panel="php">
+                <p>Stock Monolog <code>JsonFormatter</code> works with <code>ledge ship</code> (Laravel &amp; Symfony). Under PHP-FPM, set <code>catch_workers_output = yes</code> and <code>decorate_workers_output = no</code> so pool prefixes don't break JSON lines:</p>
+                <div class="code-block">
+                  <div class="code-block-hd"><span>Laravel config/logging.php + Monolog formatter</span><button class="copy-btn" type="button" data-copy-target="doc-lang-php">Copy</button></div>
+                  <pre id="doc-lang-php">// config/logging.php
+'stderr_ledge' =&gt; [
+    'driver' =&gt; 'monolog',
+    'level' =&gt; env('LOG_LEVEL', 'info'),
+    'handler' =&gt; Monolog\Handler\StreamHandler::class,
+    'handler_with' =&gt; ['stream' =&gt; 'php://stderr'],
+    'formatter' =&gt; App\Logging\LedgeJsonFormatter::class,
+    'processors' =&gt; [App\Logging\LedgeContextProcessor::class],
+],</pre>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <p style="margin-top: 14px;">
+            Full framework middleware snippets (Express, Fastify, Hono, Next.js, FastAPI, Django, Flask, Axum,
+            Rails, Laravel, Symfony) and serverless direct <code>POST /api/v1/batches</code> instructions:
+            <a href="https://github.com/getledge/ledge/blob/main/docs/INTEGRATIONS.md">docs/INTEGRATIONS.md</a>.
           </p>
         </section>
 
@@ -182,6 +349,7 @@ ledge query --since 5m --severity ERROR --fail-on-match</pre>
               <h3>Product &amp; Integrations</h3>
               <ul>
                 <li><a href="https://github.com/getledge/ledge/blob/main/docs/SHIPPER.md">Log Shipper &amp; v1 JSON Contract</a></li>
+                <li><a href="https://github.com/getledge/ledge/blob/main/docs/INTEGRATIONS.md">Language &amp; Framework Guides (Node, Python, Rust, Ruby, PHP)</a></li>
                 <li><a href="https://github.com/getledge/ledge/blob/main/sdk/README.md">Zero-Dependency Go SDK</a></li>
                 <li><a href="https://github.com/getledge/ledge/blob/main/docs/MCP.md">Built-in MCP Server</a></li>
                 <li><a href="https://github.com/getledge/ledge/blob/main/docs/CLI.md">Headless CLI Client</a></li>
