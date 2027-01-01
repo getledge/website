@@ -772,6 +772,7 @@ p code, li code, td code {
 
 .cw-tabs {
   display: flex;
+  flex-wrap: wrap;
   gap: 4px;
 }
 
