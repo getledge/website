@@ -62,9 +62,30 @@
             The full Ledge server binary targets <code>linux/amd64</code> with bundled SQLite <code>3.54.1</code>
             (<code>CGO_ENABLED=1</code>, build tags <code>fts5 sqlite_omit_load_extension</code>).
             The portable CLI (<code>./cmd/ledge-cli</code>) is pure Go (<code>CGO_ENABLED=0</code>) and runs on Linux &amp; macOS.
+            Prebuilt, SHA-256 verified release binaries are published on GitHub Releases so target hosts do not need Go or <code>gcc</code>.
           </p>
 
-          <h3>1. Build &amp; run locally (loopback dev mode)</h3>
+          <h3>1. Install a new Ledge server on a Linux amd64 VPS (with Caddy Auto-HTTPS)</h3>
+          <p>
+            <code>install-server.sh</code> downloads and verifies the prebuilt <code>linux/amd64</code> server binary,
+            provisions the nonprivileged <code>ledge</code> user and <code>0700</code> directories, installs hardened
+            <code>systemd</code> units (plus hourly encrypted backups), configures Caddy for automatic HTTPS using either
+            your DNS domain (WebAuthn passkey 2FA) or a public Let's Encrypt short-lived IP certificate (TOTP authenticator 2FA),
+            and prints a one-time owner setup link:
+          </p>
+          <div class="code-block">
+            <div class="code-block-hd"><span>bash (Ubuntu / Debian / RHEL / Fedora)</span><button class="copy-btn" type="button" data-copy-target="doc-srv-install">Copy</button></div>
+            <pre id="doc-srv-install"># Interactive (prompts for domain or auto-detected public IP):
+curl -fsSL https://getledge.dev/install-server.sh | sudo sh
+
+# Non-interactive with a DNS domain (passkey 2FA):
+curl -fsSL https://getledge.dev/install-server.sh | sudo sh -s -- --domain logs.example.com --username admin --yes
+
+# Non-interactive with public IP certificate (TOTP 2FA):
+curl -fsSL https://getledge.dev/install-server.sh | sudo sh -s -- --ip auto --username admin --yes</pre>
+          </div>
+
+          <h3>2. Build &amp; run locally from source (loopback dev mode)</h3>
           <div class="code-block">
             <div class="code-block-hd"><span>bash</span><button class="copy-btn" type="button" data-copy-target="doc-qs">Copy</button></div>
             <pre id="doc-qs">git clone https://github.com/getledge/ledge.git
@@ -73,10 +94,11 @@ CGO_ENABLED=1 go build -tags "fts5 sqlite_omit_load_extension" -o ./ledge ./cmd/
 ./ledge serve -state /tmp/ledge-state -listen 127.0.0.1:8787</pre>
           </div>
 
-          <h3>2. Production builds with checksum verification</h3>
+          <h3>3. Reproducible release builds with checksum verification</h3>
           <div class="code-block">
             <div class="code-block-hd"><span>bash</span><button class="copy-btn" type="button" data-copy-target="doc-rel">Copy</button></div>
             <pre id="doc-rel">scripts/build-release.sh v0.11.0 /tmp/ledge-release
+scripts/build-cli-release.sh v0.11.0 /tmp/ledge-release
 (cd /tmp/ledge-release &amp;&amp; sha256sum -c SHA256SUMS)
 /tmp/ledge-release/ledge-v0.11.0-linux-amd64 version</pre>
           </div>
@@ -385,6 +407,7 @@ ledge query --since 5m --severity ERROR --fail-on-match</pre>
         <a href="/">Home</a>
         <a href="/sdk/">Go SDK</a>
         <a href="/install.sh">install.sh</a>
+        <a href="/install-server.sh">install-server.sh</a>
         <a href="https://github.com/getledge/ledge">GitHub</a>
       </div>
     </div>
