@@ -57,12 +57,26 @@ case "$ARCH_RAW" in
 esac
 
 TMP_DIR="$(mktemp -d "${TMPDIR:-/tmp}/ledge-install.XXXXXX")"
-cleanup() { rm -rf "$TMP_DIR"; }
+DEST_TMP=""
+cleanup() {
+  rm -rf "$TMP_DIR"
+  if [ -n "$DEST_TMP" ] && [ -e "$DEST_TMP" ]; then
+    rm -f "$DEST_TMP"
+  fi
+}
 trap cleanup EXIT INT TERM
 
 mkdir -p "$BIN_DIR"
 DEST="$BIN_DIR/$BIN_NAME"
 STAGED="$TMP_DIR/$BIN_NAME"
+
+atomic_install_dest() {
+  DEST_TMP="${BIN_DIR}/.${BIN_NAME}.tmp.$$"
+  cp "$1" "$DEST_TMP"
+  chmod 0755 "$DEST_TMP"
+  mv -f "$DEST_TMP" "$DEST"
+  DEST_TMP=""
+}
 
 sha256_file() {
   if command -v sha256sum >/dev/null 2>&1; then
@@ -101,7 +115,7 @@ if [ -n "$DOWNLOAD_URL" ]; then
     ok "Verified SHA-256 checksum"
   fi
   chmod 0755 "$STAGED"
-  mv "$STAGED" "$DEST"
+  atomic_install_dest "$STAGED"
 elif [ "$FROM_SOURCE" = "1" ]; then
   command -v git >/dev/null 2>&1 || die "git is required when LEDGE_FROM_SOURCE=1"
   command -v go >/dev/null 2>&1 || die "Go toolchain is required when LEDGE_FROM_SOURCE=1 (https://go.dev/dl/)"
@@ -116,7 +130,7 @@ elif [ "$FROM_SOURCE" = "1" ]; then
     CGO_ENABLED=0 GOOS="$OS" GOARCH="$ARCH" go build -trimpath -o "$STAGED" ./cmd/ledge-cli
   )
   chmod 0755 "$STAGED"
-  mv "$STAGED" "$DEST"
+  atomic_install_dest "$STAGED"
 else
   command -v curl >/dev/null 2>&1 || die "curl is required to download prebuilt binaries"
 
@@ -148,7 +162,7 @@ else
 
   chmod 0755 "$STAGED"
   "$STAGED" version >/dev/null 2>&1 || die "Downloaded binary failed version self-check"
-  mv "$STAGED" "$DEST"
+  atomic_install_dest "$STAGED"
 fi
 
 ok "Installed portable Ledge CLI to $DEST"

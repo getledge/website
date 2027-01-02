@@ -155,7 +155,16 @@ trap cleanup EXIT INT TERM
 # Validation helpers
 # ---------------------------------------------------------------------------
 
+has_newline_or_cr() {
+  case "$1" in
+    *"
+"*|*"$(printf '\r')"*) return 0 ;;
+    *) return 1 ;;
+  esac
+}
+
 is_ipv4() {
+  has_newline_or_cr "$1" && return 1
   printf '%s' "$1" | grep -Eq '^([0-9]{1,3}\.){3}[0-9]{1,3}$' || return 1
   old_ifs="$IFS"
   IFS=.
@@ -182,6 +191,7 @@ is_private_or_reserved_ipv4() {
 }
 
 is_ipv6() {
+  has_newline_or_cr "$1" && return 1
   # Basic IPv6 literal check (must contain at least two colons and only hex/colons)
   case "$1" in
     *:*:*)
@@ -205,6 +215,7 @@ is_private_or_reserved_ipv6() {
 is_valid_domain() {
   d="$1"
   [ -n "$d" ] || return 1
+  has_newline_or_cr "$d" && return 1
   case "$d" in
     */*|*" "*|*:*|*@*|.*|*.) return 1 ;;
   esac
@@ -214,6 +225,7 @@ is_valid_domain() {
 }
 
 validate_loopback_listen() {
+  has_newline_or_cr "$1" && return 1
   case "$1" in
     127.0.0.1:*|\[::1\]:*)
       p="${1##*:}"
@@ -269,7 +281,7 @@ prompt_tty() {
 # ---------------------------------------------------------------------------
 
 CAN_PROMPT="0"
-if [ "$NON_INTERACTIVE" != "1" ] && [ -r /dev/tty ] && [ -w /dev/tty ]; then
+if [ "$NON_INTERACTIVE" != "1" ] && (: </dev/tty >/dev/tty) 2>/dev/null; then
   CAN_PROMPT="1"
 fi
 
@@ -305,6 +317,7 @@ fi
 
 # Strip accidental https:// prefix or trailing slash if user pasted a URL
 if [ -n "$DOMAIN" ]; then
+  has_newline_or_cr "$DOMAIN" && die "Invalid domain name"
   DOMAIN="$(printf '%s' "$DOMAIN" | sed 's#^https\?://##; s#/*$##' | tr '[:upper:]' '[:lower:]')"
   if is_ipv4 "$DOMAIN" || is_ipv6 "$DOMAIN"; then
     IP_ADDR="$DOMAIN"
@@ -312,7 +325,8 @@ if [ -n "$DOMAIN" ]; then
   fi
 fi
 if [ -n "$IP_ADDR" ]; then
-  IP_ADDR="$(printf '%s' "$IP_ADDR" | sed 's#^https\?://##; s#^\[##; s#\]$##; s#/*$##')"
+  has_newline_or_cr "$IP_ADDR" && die "Invalid IP address"
+  IP_ADDR="$(printf '%s' "$IP_ADDR" | sed 's#^https\?://##; s#/*$##; s#^\[##; s#\]$##')"
 fi
 
 TLS_MODE=""
@@ -350,11 +364,11 @@ else
   die "Either --domain <fqdn> or --ip <public-ip|auto> is required"
 fi
 
-printf '%s' "$USERNAME" | grep -Eq '^[A-Za-z0-9][A-Za-z0-9._@-]{0,63}$' || die "Invalid --username: $USERNAME"
-printf '%s' "$WORKSPACE" | grep -Eq '^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$' || die "Invalid --workspace: $WORKSPACE"
+! has_newline_or_cr "$USERNAME" && printf '%s' "$USERNAME" | grep -Eq '^[A-Za-z0-9][A-Za-z0-9._@-]{0,63}$' || die "Invalid --username: $USERNAME"
+! has_newline_or_cr "$WORKSPACE" && printf '%s' "$WORKSPACE" | grep -Eq '^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$' || die "Invalid --workspace: $WORKSPACE"
 validate_loopback_listen "$LISTEN_ADDR" || die "--listen must be a loopback address with port (e.g. 127.0.0.1:8787)"
 if [ -n "$ACME_EMAIL" ]; then
-  printf '%s' "$ACME_EMAIL" | grep -Eq '^[^[:space:]@]+@[^[:space:]@]+\.[^[:space:]@]+$' || die "Invalid --email: $ACME_EMAIL"
+  ! has_newline_or_cr "$ACME_EMAIL" && printf '%s' "$ACME_EMAIL" | grep -Eq '^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$' || die "Invalid --email: $ACME_EMAIL"
 fi
 
 # ---------------------------------------------------------------------------
@@ -610,8 +624,8 @@ install_caddy() {
     export DEBIAN_FRONTEND=noninteractive
     apt-get update -qq
     apt-get install -y -qq debian-keyring debian-archive-keyring apt-transport-https curl gnupg >/dev/null
-    curl -1sLf 'https://dl.cloudsmith.io/public/caddy/stable/gpg.key' | gpg --dearmor --yes -o /usr/share/keyrings/caddy-stable-archive-keyring.gpg
-    curl -1sLf 'https://dl.cloudsmith.io/public/caddy/stable/debian.deb.txt' > /etc/apt/sources.list.d/caddy-stable.list
+    curl -fsSL --proto '=https' --tlsv1.2 'https://dl.cloudsmith.io/public/caddy/stable/gpg.key' | gpg --dearmor --yes -o /usr/share/keyrings/caddy-stable-archive-keyring.gpg
+    curl -fsSL --proto '=https' --tlsv1.2 'https://dl.cloudsmith.io/public/caddy/stable/debian.deb.txt' > /etc/apt/sources.list.d/caddy-stable.list
     chmod 0644 /usr/share/keyrings/caddy-stable-archive-keyring.gpg /etc/apt/sources.list.d/caddy-stable.list
     apt-get update -qq
     apt-get install -y -qq caddy >/dev/null
@@ -643,19 +657,13 @@ if [ "$NO_CADDY" != "1" ]; then
   fi
   ok "Caddy ready ($(caddy version 2>/dev/null | awk '{print $1}'))"
 
-  mkdir -p /etc/caddy
-  if [ -f "$CADDYFILE" ]; then
-    BACKUP_CADDY="${CADDYFILE}.bak.$(date -u +%Y%m%dT%H%M%SZ)"
-    cp "$CADDYFILE" "$BACKUP_CADDY"
-    info "Backed up existing ${CADDYFILE} to ${BACKUP_CADDY}"
-  fi
-
   ACME_DIR="https://acme-v02.api.letsencrypt.org/directory"
   if [ "$CADDY_STAGING" = "1" ]; then
     ACME_DIR="https://acme-staging-v02.api.letsencrypt.org/directory"
   fi
 
-  info "Writing ${CADDYFILE} (${TLS_MODE} mode: ${CADDY_SITE})..."
+  TMP_CADDY="${TMP_DIR}/Caddyfile"
+  info "Generating and validating Caddyfile (${TLS_MODE} mode: ${CADDY_SITE})..."
   {
     printf '# Managed by Ledge install-server.sh\n'
     if [ -n "$ACME_EMAIL" ] || [ "$CADDY_STAGING" = "1" ]; then
@@ -693,10 +701,18 @@ ${CADDY_SITE} {
 }
 EOF
     fi
-  } > "$CADDYFILE"
+  } > "$TMP_CADDY"
 
-  caddy validate --config "$CADDYFILE" --adapter caddyfile >/dev/null || \
-    die "Generated Caddyfile failed validation (${CADDYFILE})"
+  caddy validate --config "$TMP_CADDY" --adapter caddyfile >/dev/null || \
+    die "Generated Caddyfile failed validation (existing ${CADDYFILE} untouched)"
+
+  mkdir -p /etc/caddy
+  if [ -f "$CADDYFILE" ]; then
+    BACKUP_CADDY="${CADDYFILE}.bak.$(date -u +%Y%m%dT%H%M%SZ)"
+    cp "$CADDYFILE" "$BACKUP_CADDY"
+    info "Backed up existing ${CADDYFILE} to ${BACKUP_CADDY}"
+  fi
+  install -m 0644 "$TMP_CADDY" "$CADDYFILE"
 
   systemctl enable --now caddy.service
   systemctl restart caddy.service
