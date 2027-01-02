@@ -11,8 +11,12 @@
 
   // Hero install command switcher
   const installCommands = {
+    server: {
+      cmd: "curl -fsSL https://getledge.dev/install.sh | sudo sh",
+      note: "Linux amd64 + Caddy HTTPS"
+    },
     cli: {
-      cmd: "curl -fsSL https://getledge.dev/install.sh | sh",
+      cmd: "curl -fsSL https://getledge.dev/install-cli.sh | sh",
       note: "Prebuilt · Linux & macOS"
     },
     sdk: {
@@ -26,17 +30,13 @@
     ship: {
       cmd: "ledge ship --url https://logs.example.com --token-file /etc/ledge/write.token --unit app.service",
       note: "journald + cursors"
-    },
-    server: {
-      cmd: "curl -fsSL https://getledge.dev/install-server.sh | sudo sh",
-      note: "Linux amd64 + Caddy HTTPS"
     }
   };
 
   const cmdEl = document.getElementById("hero-cmd");
   const noteEl = document.getElementById("hero-cmd-note");
   const heroCopyBtn = document.getElementById("hero-copy-btn");
-  let activeCmd = installCommands.cli.cmd;
+  let activeCmd = installCommands.server.cmd;
 
   document.querySelectorAll("[data-install-tab]").forEach((btn) => {
     btn.addEventListener("click", () => {

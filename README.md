@@ -7,7 +7,8 @@ Zero-build static companion website, documentation hub, CLI bootstrap script, an
 - `index.html` — Landing page + root `go-import` / `go-source` meta tags
 - `sdk/index.html` — Go vanity-import endpoint for `getledge.dev/sdk` + SDK quick-start guide
 - `docs/index.html` — Documentation hub linking to canonical guides in `getledge/ledge`
-- `install.sh` — POSIX `/bin/sh` portable CLI bootstrap installer (`curl -fsSL https://getledge.dev/install.sh | sh`)
+- `install.sh` — POSIX `/bin/sh` single-node Linux `amd64` server installer with systemd + Caddy auto-HTTPS (`curl -fsSL https://getledge.dev/install.sh | sudo sh`)
+- `install-cli.sh` — POSIX `/bin/sh` portable CLI bootstrap installer (`curl -fsSL https://getledge.dev/install-cli.sh | sh`)
 - `assets/` — Stylesheet, progressive-enhancement script, favicon, and Ledge UI screenshot
 - `CNAME` / `.nojekyll` / `.github/workflows/pages.yml` — GitHub Pages configuration
 

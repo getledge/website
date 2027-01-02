@@ -67,19 +67,19 @@
 
         <div class="install-box">
           <div class="install-tabs" role="tablist" aria-label="Quick start commands">
-            <button class="itab on" type="button" role="tab" aria-selected="true" data-install-tab="cli">Install CLI</button>
+            <button class="itab on" type="button" role="tab" aria-selected="true" data-install-tab="server">Install Server</button>
+            <button class="itab" type="button" role="tab" aria-selected="false" data-install-tab="cli">Install CLI</button>
             <button class="itab" type="button" role="tab" aria-selected="false" data-install-tab="sdk">Go SDK</button>
             <button class="itab" type="button" role="tab" aria-selected="false" data-install-tab="mcp">MCP (Agents)</button>
             <button class="itab" type="button" role="tab" aria-selected="false" data-install-tab="ship">Journald Shipper</button>
-            <button class="itab" type="button" role="tab" aria-selected="false" data-install-tab="server">Server</button>
           </div>
           <div class="install-cmd mono">
             <div class="install-cmd-scroll">
-              <span class="prompt" aria-hidden="true">$</span><code id="hero-cmd">curl -fsSL https://getledge.dev/install.sh | sh</code>
+              <span class="prompt" aria-hidden="true">$</span><code id="hero-cmd">curl -fsSL https://getledge.dev/install.sh | sudo sh</code>
             </div>
             <div class="install-actions">
-              <span class="cmd-note" id="hero-cmd-note">Prebuilt &middot; Linux &amp; macOS</span>
-              <button class="copy-btn" type="button" id="hero-copy-btn" data-copy-text="curl -fsSL https://getledge.dev/install.sh | sh">Copy</button>
+              <span class="cmd-note" id="hero-cmd-note">Linux amd64 + Caddy HTTPS</span>
+              <button class="copy-btn" type="button" id="hero-copy-btn" data-copy-text="curl -fsSL https://getledge.dev/install.sh | sudo sh">Copy</button>
             </div>
           </div>
         </div>
@@ -478,7 +478,7 @@ OTEL_EXPORTER_OTLP_LOGS_HEADERS=\
         <a href="/docs/">Docs</a>
         <a href="/sdk/">Go SDK</a>
         <a href="/install.sh">install.sh</a>
-        <a href="/install-server.sh">install-server.sh</a>
+        <a href="/install-cli.sh">install-cli.sh</a>
         <a href="https://github.com/getledge/ledge">GitHub</a>
         <a href="https://pkg.go.dev/getledge.dev/sdk">pkg.go.dev</a>
       </div>
