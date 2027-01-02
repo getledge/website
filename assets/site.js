@@ -13,7 +13,7 @@
   const installCommands = {
     cli: {
       cmd: "curl -fsSL https://getledge.dev/install.sh | sh",
-      note: "Linux & macOS"
+      note: "Prebuilt · Linux & macOS"
     },
     sdk: {
       cmd: "go get getledge.dev/sdk",
@@ -28,8 +28,8 @@
       note: "journald + cursors"
     },
     server: {
-      cmd: "ledge serve -state /tmp/ledge-state -listen 127.0.0.1:8787",
-      note: "Single Go binary"
+      cmd: "curl -fsSL https://getledge.dev/install-server.sh | sudo sh",
+      note: "Linux amd64 + Caddy HTTPS"
     }
   };
 
